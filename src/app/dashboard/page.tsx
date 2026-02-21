@@ -217,7 +217,7 @@ export default function DashboardPage() {
   }, [logs])
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <>
       {/* Onboarding modal — shown once if nickname/gender not set */}
       {showOnboarding && userData && (
         <OnboardingModal
@@ -232,7 +232,7 @@ export default function DashboardPage() {
           }}
         />
       )}
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 py-10 sm:px-10 lg:px-16">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-8 py-10">
         {/* Greeting */}
         {userData && (
           <div className="flex items-center gap-3">
@@ -279,10 +279,6 @@ export default function DashboardPage() {
           )}
         </div>
       </main>
-
-      <footer className="mt-12 py-6 border-t border-slate-800 text-center text-sm text-slate-500">
-        © 2026 SIPHAN - Sistem Pengendali Hawa Nafsu. All rights reserved. Pemrosesan berjalan 100% secara lokal.
-      </footer>
-    </div>
+    </>
   )
 }

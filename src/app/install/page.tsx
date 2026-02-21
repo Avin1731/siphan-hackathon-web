@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { motion } from "framer-motion"
 import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,53 +9,64 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const installSteps = [
   {
     step: 1,
-    title: "Download Extension",
-    description: "Get the AI Porn Blocker extension from the Chrome Web Store",
+    title: "Unduh Ekstensi",
+    description: "Dapatkan ekstensi SIPHAN dari Chrome Web Store secara gratis.",
   },
   {
     step: 2,
-    title: "Install & Enable",
-    description: "Click 'Add to Chrome' and confirm the permissions required",
+    title: "Instal & Aktifkan",
+    description: "Klik 'Tambahkan ke Chrome' dan setujui izin yang diperlukan.",
   },
   {
     step: 3,
-    title: "Create Account",
-    description: "Sign up or log in with your Google account",
+    title: "Buat Akun",
+    description: "Daftar atau masuk menggunakan akun Google Anda.",
   },
   {
     step: 4,
-    title: "Configure Settings",
-    description: "Customize blocking levels and notification preferences",
+    title: "Atur Preferensi",
+    description: "Sesuaikan tingkat pemblokiran dan preferensi notifikasi.",
   },
   {
     step: 5,
-    title: "Start Protecting",
-    description: "Your browser is now protected with real-time content filtering",
+    title: "Mulai Terlindungi",
+    description: "Browser Anda kini terlindungi dengan penyaringan konten secara real-time.",
   },
 ]
 
 const features = [
-  "Real-time content detection with AI",
-  "One-click blocking with no slowdown",
-  "Parental controls and activity logs",
-  "Privacy-first architecture",
-  "Works on all major websites",
-  "Customizable sensitivity levels",
+  "Deteksi konten secara real-time menggunakan AI",
+  "Pemblokiran satu klik tanpa memperlambat browser",
+  "Kontrol pengguna & log aktivitas",
+  "Arsitektur yang mengutamakan privasi",
+  "Berjalan di semua situs web utama",
+  "Tingkat sensitivitas yang dapat dikonfigurasi",
 ]
 
 export default function InstallPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl min-h-screen bg-slate-950 px-6 py-16 text-slate-50 sm:px-10 lg:px-16">
-      <div className="mb-16 text-center">
+    <main className="min-h-screen bg-slate-950 px-6 pt-24 pb-20 text-slate-50 sm:px-10 lg:px-16">
+      <div className="mx-auto max-w-7xl">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="mb-16 text-center"
+      >
         <h1 className="mb-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Get Started with AI Porn Blocker
+          Mulai Menggunakan SIPHAN
         </h1>
         <p className="text-lg text-slate-400">
-          5 simple steps to secure your browsing experience
+          Langkah mudah untuk mengamankan pengalaman menjelajah Anda
         </p>
-      </div>
+      </motion.div>
 
-      <div className="mb-20 space-y-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+        className="mb-20 space-y-6"
+      >
         {installSteps.map((item) => (
           <Card key={item.step} className="border-slate-800 bg-slate-900">
             <CardContent className="flex items-start gap-6 pt-6">
@@ -68,10 +80,10 @@ export default function InstallPage() {
             </CardContent>
           </Card>
         ))}
-      </div>
+      </motion.div>
 
       <div className="mb-16">
-        <h2 className="mb-8 text-3xl font-bold tracking-tight">What You Get</h2>
+        <h2 className="mb-8 text-3xl font-bold tracking-tight">Yang Anda Dapatkan</h2>
         <Card className="border-slate-800 bg-slate-900">
           <CardContent className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
             {features.map((feature) => (
@@ -85,12 +97,12 @@ export default function InstallPage() {
       </div>
 
       <div className="mb-16">
-        <h2 className="mb-8 text-3xl font-bold tracking-tight">System Requirements</h2>
+        <h2 className="mb-8 text-3xl font-bold tracking-tight">Persyaratan Sistem</h2>
         <Card className="border-slate-800 bg-slate-900">
           <CardHeader>
-            <CardTitle>Compatible Browsers</CardTitle>
+            <CardTitle>Browser yang Didukung</CardTitle>
             <CardDescription className="text-slate-400">
-              AI Porn Blocker works on modern browsers with extension support
+              SIPHAN berjalan di browser modern yang mendukung ekstensi
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -117,33 +129,37 @@ export default function InstallPage() {
       </div>
 
       <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-8 text-center">
-        <h3 className="mb-4 text-2xl font-bold">Ready to Install?</h3>
+        <h3 className="mb-4 text-2xl font-bold">Siap untuk Menginstal?</h3>
         <p className="mb-6 text-slate-400">
-          Download the extension from your browser&apos;s web store and start protecting your device today
+          Unduh ekstensi dari Chrome Web Store dan mulai lindungi perangkat Anda sekarang
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button size="lg" className="bg-slate-50 text-slate-950 hover:bg-slate-100">
-            Download Extension
+          <Button
+            size="lg"
+            className="gap-2 bg-slate-50 text-slate-950 hover:scale-105 hover:shadow-[0_0_20px_rgba(79,70,229,0.4)] active:scale-95 transition-all duration-200"
+          >
+            Unduh Ekstensi
           </Button>
           <Button
             size="lg"
             variant="outline"
             asChild
-            className="border-slate-700 text-slate-50 hover:bg-slate-800/50"
+            className="border-slate-700 text-slate-50 hover:bg-slate-800 hover:text-white hover:border-slate-600 transition-colors duration-200"
           >
-            <Link href="/">Back to Home</Link>
+            <Link href="/">Kembali ke Beranda</Link>
           </Button>
         </div>
       </div>
 
       <div className="mt-16 rounded-lg border border-slate-800 bg-slate-900 p-8">
-        <h3 className="mb-2 text-lg font-semibold">Need Help?</h3>
+        <h3 className="mb-2 text-lg font-semibold">Butuh Bantuan?</h3>
         <p className="mb-4 text-slate-400">
-          If you encounter any issues during installation, visit our support center or contact our team.
+          Jika Anda mengalami masalah saat instalasi, kunjungi pusat dukungan atau hubungi tim kami.
         </p>
         <Button variant="link" className="px-0 text-slate-400 hover:text-slate-200">
-          View FAQ & Troubleshooting
+          Lihat FAQ &amp; Panduan
         </Button>
+      </div>
       </div>
     </main>
   )
