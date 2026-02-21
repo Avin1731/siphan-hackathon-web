@@ -13,11 +13,11 @@ function ContributorCard({ data, index }: { data: TeamMember; index: number }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
       onClick={() => window.open(`https://github.com/${data.githubUsername}`, "_blank", "noopener,noreferrer")}
-      className="flex flex-col items-center rounded-2xl border border-slate-800 bg-slate-900/20 p-6 cursor-pointer hover:border-blue-500/50 transition-colors"
+      className="flex flex-col items-center rounded-2xl border border-slate-800 bg-slate-900 p-6 cursor-pointer hover:border-blue-500/50 transition-colors"
     >
       {/* Avatar + Role Badge */}
       <div className="relative flex flex-col items-center mb-7">
@@ -84,14 +84,15 @@ function ContributorCard({ data, index }: { data: TeamMember; index: number }) {
 
 export default function ContributorsPage() {
   return (
-    <div className="min-h-screen bg-slate-950 pt-20">
-      <div className="mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:px-16">
+    <div className="min-h-screen bg-slate-950 pt-24">
+      <section className="px-6 pb-20 sm:px-10 lg:px-16">
+        <div className="mx-auto max-w-7xl">
 
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
           className="mb-12 text-center"
         >
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs font-medium text-blue-400">
@@ -120,11 +121,16 @@ export default function ContributorsPage() {
         </motion.div>
 
         {/* 4-column contributor grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+          className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start"
+        >
           {TEAM_DATA.map((member, i) => (
             <ContributorCard key={member.id} data={member} index={i} />
           ))}
-        </div>
+        </motion.div>
 
         {/* Back link */}
         <div className="mt-12 text-center">
@@ -132,7 +138,8 @@ export default function ContributorsPage() {
             ← Kembali ke Beranda
           </Link>
         </div>
-      </div>
+        </div>
+      </section>
     </div>
   )
 }

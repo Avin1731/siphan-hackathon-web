@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
-import { Camera, LogOut, Pencil, Save, X } from "lucide-react"
+import { Camera, Pencil, Save, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import type { SiphanUser } from "@/components/OnboardingModal"
+import { Sidebar } from "@/components/Sidebar"
 
 const GENDER_LABELS: Record<string, string> = {
   male: "Laki-laki",
@@ -24,64 +24,34 @@ const GENDER_OPTIONS = [
 export default function ProfilePage() {
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
 
-  const [user, setUser] = useState<SiphanUser | null>(() => {
-    if (typeof window === "undefined") return null
-    try {
-      const stored = localStorage.getItem("siphan_user")
-      return stored ? (JSON.parse(stored) as SiphanUser) : null
-    } catch { return null }
-  })
+  const [isMounted, setIsMounted] = useState(false)
+  const [user, setUser] = useState<SiphanUser | null>(null)
 
   const [isEditing, setIsEditing] = useState(false)
-  const [showMenu, setShowMenu] = useState(false)
 
-  // Edit form state
-  const [draftNickname, setDraftNickname] = useState(() => {
-    if (typeof window === "undefined") return ""
+  // Edit form state — populated from localStorage inside useEffect
+  const [draftNickname, setDraftNickname] = useState("")
+  const [draftGender, setDraftGender] = useState("prefer_not")
+
+  // Init from localStorage — client-side only, prevents hydration mismatch
+  useEffect(() => {
+    setIsMounted(true)
     try {
       const stored = localStorage.getItem("siphan_user")
-      if (!stored) return ""
-      const parsed = JSON.parse(stored) as SiphanUser
-      return parsed.nickname ?? parsed.name.split(" ")[0]
-    } catch { return "" }
-  })
-  const [draftGender, setDraftGender] = useState(() => {
-    if (typeof window === "undefined") return "prefer_not"
-    try {
-      const stored = localStorage.getItem("siphan_user")
-      if (!stored) return "prefer_not"
-      const parsed = JSON.parse(stored) as SiphanUser
-      return parsed.gender ?? "prefer_not"
-    } catch { return "prefer_not" }
-  })
-
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!user) router.push("/login")
-  }, [user, router])
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setShowMenu(false)
+      if (stored) {
+        const parsed = JSON.parse(stored) as SiphanUser
+        setUser(parsed)
+        setDraftNickname(parsed.nickname ?? parsed.name.split(" ")[0])
+        setDraftGender(parsed.gender ?? "prefer_not")
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
+    } catch { /* noop */ }
   }, [])
 
-  const handleLogout = async () => {
-    setShowMenu(false)
-    try {
-      await fetch("/api/auth/logout", { method: "POST" })
-    } catch { /* noop */ }
-    localStorage.removeItem("siphan_user")
-    localStorage.removeItem("siphan_token")
-    window.dispatchEvent(new Event("auth-change"))
-    window.location.href = "/"
-  }
+  // Redirect to login if not authenticated (only after mount to avoid hydration issues)
+  useEffect(() => {
+    if (isMounted && !user) router.push("/login")
+  }, [isMounted, user, router])
 
   const startEdit = () => {
     if (!user) return
@@ -124,6 +94,7 @@ export default function ProfilePage() {
     e.target.value = ""
   }
 
+  if (!isMounted) return <div className="h-screen w-full bg-slate-950" />
   if (!user) return null
 
   const displayName = user.nickname || user.name.split(" ")[0]
@@ -134,7 +105,7 @@ export default function ProfilePage() {
     <Card className="border-slate-800 bg-slate-900 w-full h-full">
       <CardContent className="flex flex-col gap-3 pt-5">
         {/* Avatar row: photo left, "Ubah Foto" button right */}
-        <div className="flex flex-row items-center gap-4">
+        <div className="flex flex-row items-center gap-4 mb-8">
           <div className="relative group shrink-0">
             {user.picture ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -191,46 +162,10 @@ export default function ProfilePage() {
   )
 
   return (
-    <div className="h-screen w-full bg-slate-950 flex flex-col overflow-hidden">
-      {/* Compact inline header */}
-      <header className="flex items-center justify-between py-3 px-6 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md shrink-0 sm:px-10">
-        <Link href="/dashboard" className="text-xl font-bold text-slate-50 hover:opacity-80 transition-opacity">
-          SIPHAN
-        </Link>
-        <div className="relative flex items-center gap-2" ref={menuRef}>
-          <button
-            onClick={() => setShowMenu((v) => !v)}
-            className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-800 transition-colors"
-            aria-label="Menu akun"
-          >
-            {user.picture ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.picture} alt={user.name}
-                className="h-8 w-8 rounded-full ring-2 ring-indigo-500 object-cover"
-                referrerPolicy="no-referrer" />
-            ) : (
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
-            )}
-            <span className="hidden text-sm font-medium text-slate-200 sm:inline">{displayName}</span>
-          </button>
-          {showMenu && (
-            <div className="absolute right-0 top-full mt-2 w-44 rounded-xl border border-slate-700 bg-slate-900 shadow-xl z-50 overflow-hidden">
-              <button
-                onClick={handleLogout}
-                className="flex w-full items-center gap-2.5 px-4 py-3 text-sm text-red-400 hover:bg-slate-800 hover:text-red-300 transition-colors"
-              >
-                <LogOut className="size-4" />
-                Log Out
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-
-      {/* Body — strictly fills remaining height, no scroll */}
-      <div className="flex-1 w-full max-w-5xl mx-auto flex items-center justify-center p-4">
+    <>
+      <Sidebar />
+      <main className="ml-64 min-h-screen bg-slate-950 p-8 flex items-start justify-center pt-20">
+      <div className="w-full max-w-5xl flex items-center justify-center">
         {!isEditing ? (
           /* ---- VIEW MODE: single centered card ---- */
           <div className="w-full max-w-md">
@@ -302,6 +237,7 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
-    </div>
+      </main>
+    </>
   )
 }
