@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kopihitamjava-ingress
+  namespace: kopihitamjava
+spec:
+  rules:
+  - host: kopihitamjava.hackathon.sev-2.com  # <--- Ini domain web kalian dari panitia
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nama-service-frontend-kalian # <--- Diarahkan ke aplikasi FE kalian
+            port:
+              number: 80
