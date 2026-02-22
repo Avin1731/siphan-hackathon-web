@@ -11,7 +11,10 @@ export function useTrackingStats(userId: string | null) {
   const [error, setError] = useState<string | null>(null)
 
   const fetchData = useCallback(async () => {
-    if (!userId) return
+    if (!userId) {
+      setLoading(false)
+      return
+    }
 
     setLoading(true)
     setError(null)

@@ -3,6 +3,19 @@
 import { useState, useCallback, useEffect, useRef } from "react"
 import { backendApi } from "@/services/backendApi"
 
+/** Check if a JWT is expired (with 60s buffer) */
+function isTokenExpired(token: string): boolean {
+  try {
+    const payload = token.split(".")[1]
+    if (!payload) return true
+    const decoded = JSON.parse(atob(payload))
+    if (!decoded.exp) return false
+    return decoded.exp * 1000 < Date.now() - 60_000
+  } catch {
+    return true
+  }
+}
+
 export function useBackendAuth() {
   const [authenticated, setAuthenticated] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -23,8 +36,9 @@ export function useBackendAuth() {
       await backendApi.loginWithCredential(googleToken)
       setAuthenticated(true)
       return true
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login gagal")
+    } catch {
+      // Silent login failed (likely expired Google token) — user needs to click login
+      setError(null) // Don't show error for silent failure
       return false
     } finally {
       setLoading(false)
@@ -46,11 +60,20 @@ export function useBackendAuth() {
   }, [])
 
   useEffect(() => {
-    // Already have a backend token
-    if (backendApi.hasBackendToken()) {
+    // Check existing backend token
+    const existingToken = typeof window !== "undefined"
+      ? localStorage.getItem("siphan_backend_token")
+      : null
+
+    if (existingToken && !isTokenExpired(existingToken)) {
       setAuthenticated(true)
       setLoading(false)
       return
+    }
+
+    // Clear expired token
+    if (existingToken) {
+      backendApi.clearBackendToken()
     }
 
     // Auto-authenticate silently with Google token exchange

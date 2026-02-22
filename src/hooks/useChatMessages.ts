@@ -33,13 +33,14 @@ export function useChatMessages(conversationId: number | null) {
   }, [fetchMessages])
 
   const sendMessage = useCallback(
-    async (text: string) => {
-      if (!conversationId || !text.trim()) return
+    async (text: string, targetConversationId?: number) => {
+      const targetId = targetConversationId ?? conversationId
+      if (!targetId || !text.trim()) return
 
       // Optimistically add user message
       const tempUserMessage: Message = {
         id: Date.now(),
-        conversation_id: conversationId,
+        conversation_id: targetId,
         role: "user",
         content: text.trim(),
         created_at: new Date().toISOString(),
@@ -50,7 +51,7 @@ export function useChatMessages(conversationId: number | null) {
 
       try {
         const { userMessage, assistantMessage } = await backendApi.sendMessage(
-          conversationId,
+          targetId,
           text.trim()
         )
         // Replace optimistic message with actual + add assistant response

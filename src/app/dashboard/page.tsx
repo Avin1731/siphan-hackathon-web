@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { RefreshCw } from "lucide-react"
+import { RefreshCw, ShieldCheck } from "lucide-react"
 import { OnboardingModal } from "@/components/OnboardingModal"
 import type { SiphanUser } from "@/components/OnboardingModal"
 import { TrackingStatsCards } from "@/components/dashboard/TrackingStatsCards"
@@ -83,7 +83,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Error state */}
-        {error && !loading && (
+        {error && (
           <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 flex items-center justify-between">
             <p className="text-red-400 text-sm">{error}</p>
             <button
@@ -93,6 +93,20 @@ export default function DashboardPage() {
               <RefreshCw className="h-4 w-4" />
               Coba Lagi
             </button>
+          </div>
+        )}
+
+        {/* Info banner when no data yet */}
+        {!loading && !error && overview && overview.totalPages === 0 && overview.imagesAnalyzed === 0 && (
+          <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-6 flex items-start gap-4">
+            <ShieldCheck className="h-6 w-6 text-indigo-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-indigo-300">Belum ada data aktivitas</p>
+              <p className="text-xs text-slate-400 mt-1">
+                Data statistik akan muncul setelah Anda menggunakan ekstensi browser SIPHAN.
+                Pasang ekstensi dan mulai browsing untuk melihat data perlindungan real-time di sini.
+              </p>
+            </div>
           </div>
         )}
 

@@ -8,10 +8,11 @@ interface Props {
   messages: Message[]
   loading: boolean
   sending: boolean
+  error?: string | null
   onSuggestionClick?: (text: string) => void
 }
 
-export function ChatMessages({ messages, loading, sending, onSuggestionClick }: Props) {
+export function ChatMessages({ messages, loading, sending, error, onSuggestionClick }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -105,6 +106,18 @@ export function ChatMessages({ messages, loading, sending, onSuggestionClick }: 
           )}
         </div>
       ))}
+
+      {/* Error message */}
+      {error && (
+        <div className="flex gap-3 justify-start">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-500/20">
+            <Bot className="h-4 w-4 text-red-400" />
+          </div>
+          <div className="max-w-[75%] rounded-2xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
+            <p>{error}</p>
+          </div>
+        </div>
+      )}
 
       {/* Typing indicator */}
       {sending && (

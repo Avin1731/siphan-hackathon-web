@@ -31,6 +31,7 @@ export default function SiphanAIPage() {
     messages,
     loading: messagesLoading,
     sending,
+    error: chatError,
     sendMessage,
   } = useChatMessages(activeConversationId)
 
@@ -64,16 +65,20 @@ export default function SiphanAIPage() {
         try {
           const convo = await createConversation(text.slice(0, 40))
           setActiveConversationId(convo.id)
-          // Small delay for state update then send
-          setTimeout(() => sendMessage(text), 100)
+          // Pass conversationId directly to avoid stale closure
+          await sendMessage(text, convo.id)
+          // Refresh conversation list to show updated title
+          refetchConversations()
         } catch {
           // error handled in hook
         }
         return
       }
-      sendMessage(text)
+      await sendMessage(text)
+      // Refresh conversations to update titles after messages
+      refetchConversations()
     },
-    [activeConversationId, createConversation, sendMessage]
+    [activeConversationId, createConversation, sendMessage, refetchConversations]
   )
 
   const handleSuggestionClick = useCallback(
@@ -163,6 +168,7 @@ export default function SiphanAIPage() {
           messages={messages}
           loading={messagesLoading}
           sending={sending}
+          error={chatError}
           onSuggestionClick={handleSuggestionClick}
         />
 

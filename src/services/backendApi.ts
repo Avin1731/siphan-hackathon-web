@@ -11,10 +11,10 @@ import {
 } from "@/types/backend"
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ??
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
   "https://kopihitamjava.hackathon.sev-2.com"
 
-const REQUEST_TIMEOUT = 10_000
+const REQUEST_TIMEOUT = 60_000
 
 class BackendApiClient {
   private baseUrl: string
@@ -149,17 +149,7 @@ class BackendApiClient {
 
   async getOverview(userId: string): Promise<StatsOverview> {
     const raw = await this.request<Record<string, unknown>>(`/api/stats/overview/${userId}`)
-    const overview = this.parseOverview(raw)
-    // If user has no personal data, fetch aggregate stats
-    if (overview.totalPages === 0 && overview.imagesAnalyzed === 0) {
-      try {
-        const aggRaw = await this.request<Record<string, unknown>>(`/api/stats/overview-all`)
-        return this.parseOverview(aggRaw)
-      } catch {
-        // fallback to user's empty data
-      }
-    }
-    return overview
+    return this.parseOverview(raw)
   }
 
   private parseDailyStats(raw: Record<string, unknown>[]): DailyStat[] {
@@ -179,19 +169,7 @@ class BackendApiClient {
     const raw = await this.request<Record<string, unknown>[]>(
       `/api/stats/daily/${userId}?days=${days}`
     )
-    const stats = this.parseDailyStats(raw)
-    // If user has no daily data, fetch aggregate
-    if (stats.length === 0) {
-      try {
-        const aggRaw = await this.request<Record<string, unknown>[]>(
-          `/api/stats/daily-all?days=${days}`
-        )
-        return this.parseDailyStats(aggRaw)
-      } catch {
-        // fallback to empty
-      }
-    }
-    return stats
+    return this.parseDailyStats(raw)
   }
 
   private parseDetections(raw: Record<string, unknown>[]): RecentDetection[] {
@@ -221,18 +199,7 @@ class BackendApiClient {
     const raw = await this.request<Record<string, unknown>[]>(
       `/api/stats/recent/${userId}?limit=${limit}`
     )
-    const detections = this.parseDetections(raw)
-    if (detections.length === 0) {
-      try {
-        const aggRaw = await this.request<Record<string, unknown>[]>(
-          `/api/stats/recent-all?limit=${limit}`
-        )
-        return this.parseDetections(aggRaw)
-      } catch {
-        // fallback
-      }
-    }
-    return detections
+    return this.parseDetections(raw)
   }
 
   private parseSessions(raw: Record<string, unknown>[]): Session[] {
@@ -248,16 +215,7 @@ class BackendApiClient {
 
   async getSessions(userId: string): Promise<Session[]> {
     const raw = await this.request<Record<string, unknown>[]>(`/api/stats/sessions/${userId}`)
-    const sessions = this.parseSessions(raw)
-    if (sessions.length === 0) {
-      try {
-        const aggRaw = await this.request<Record<string, unknown>[]>(`/api/stats/sessions-all`)
-        return this.parseSessions(aggRaw)
-      } catch {
-        // fallback
-      }
-    }
-    return sessions
+    return this.parseSessions(raw)
   }
 
   // ── Chat (authenticated) ──────────────────────────────────────────
@@ -347,20 +305,15 @@ class BackendApiClient {
    * Falls back to popup if the endpoint isn't available.
    */
   async loginWithCredential(googleIdToken: string): Promise<string> {
-    try {
-      const result = await this.request<{ token: string }>(
-        "/auth/google/verify",
-        { method: "POST", body: { credential: googleIdToken } }
-      )
-      if (result.token) {
-        localStorage.setItem("siphan_backend_token", result.token)
-        return result.token
-      }
-      throw new Error("No token in response")
-    } catch {
-      // Fallback to popup if endpoint not available
-      return this.loginWithPopup()
+    const result = await this.request<{ token: string }>(
+      "/auth/google/verify",
+      { method: "POST", body: { credential: googleIdToken } }
+    )
+    if (result.token) {
+      localStorage.setItem("siphan_backend_token", result.token)
+      return result.token
     }
+    throw new BackendApiError(401, "No token in response", "AUTH_ERROR")
   }
 
   /**
