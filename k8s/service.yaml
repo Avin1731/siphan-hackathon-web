@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: siphan-frontend
+  namespace: kopihitamjava
+  labels:
+    app: siphan-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: siphan-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000

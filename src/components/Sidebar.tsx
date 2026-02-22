@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { BarChart2, Clock, LayoutDashboard, LogOut, User } from "lucide-react"
+import { BarChart2, LayoutDashboard, LogOut, MessageCircle, User } from "lucide-react"
 
 type SiphanUser = {
   name: string
@@ -14,10 +14,10 @@ type SiphanUser = {
 }
 
 const NAV_ITEMS = [
-  { label: "Dashboard",                 href: "/dashboard",    icon: LayoutDashboard },
-  { label: "Analisis AI (Mendatang)",   href: "/analisis-ai",  icon: BarChart2       },
-  { label: "Log Aktivitas (Mendatang)", href: "/log-aktivitas", icon: Clock           },
-  { label: "Profil",                   href: "/profile",      icon: User            },
+  { label: "Dashboard",    href: "/dashboard",             icon: LayoutDashboard },
+  { label: "Analytics",    href: "/dashboard/analytics",   icon: BarChart2       },
+  { label: "SiphanAI",     href: "/dashboard/siphanai",    icon: MessageCircle   },
+  { label: "Profil",       href: "/profile",               icon: User            },
 ]
 
 export function Sidebar() {
@@ -44,6 +44,8 @@ export function Sidebar() {
     } catch { /* noop */ }
     localStorage.removeItem("siphan_token")
     localStorage.removeItem("siphan_user")
+    localStorage.removeItem("siphan_backend_token")
+    localStorage.removeItem("siphan_tracking_user_id")
     window.location.href = "/"
   }
 
@@ -83,7 +85,10 @@ export function Sidebar() {
       {/* Navigation */}
       <nav className="flex-1 px-4 space-y-1">
         {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-          const isActive = href !== "#" && pathname === href
+          const isActive =
+            href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(href)
           return (
             <Link
               key={label}

@@ -61,6 +61,9 @@ export default function LoginPage() {
                 // Store raw JWT token
                 localStorage.setItem("siphan_token", credentialResponse.credential)
 
+                // Set authToken cookie for middleware auth check
+                document.cookie = `authToken=${credentialResponse.credential}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`
+
                 // Decode JWT and store user profile
                 try {
                   const decoded = jwtDecode<GoogleJwtPayload>(
