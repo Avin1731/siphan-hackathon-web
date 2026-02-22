@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.gitignore
+*.md
+.env*
+.cursor
+openspec
+kubeconfig.yaml
+kubectl.exe
